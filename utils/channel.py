@@ -1305,11 +1305,14 @@ def process_write_content(
     rtmp_type = ["hls"] if hls_url else []
     open_url_info = config.open_url_info
     unmatch_category = t("content.unmatch_channel")
+    emitted_names = set()
     for cate, channel_obj in data.items():
         content += f"{'\n\n' if not first_cate else ''}{cate},#genre#"
         first_cate = False
         channel_obj_keys = channel_obj.keys()
         for i, name in enumerate(channel_obj_keys):
+            if name in emitted_names:
+                continue
             info_list = data.get(cate, {}).get(name, [])
             channel_urls = _get_total_urls_cached(
                 info_list,
@@ -1318,6 +1321,8 @@ def process_write_content(
                 rtmp_type,
                 apply_limit=cate != unmatch_category,
             )
+            if channel_urls:
+                emitted_names.add(name)
             result_data[name].extend(channel_urls)
             if not channel_urls:
                 if open_empty_category:

@@ -3,14 +3,17 @@ FROM python:3.14-alpine AS builder
 ARG APP_WORKDIR=/iptv-api
 ARG NGINX_VER=1.27.4
 ARG RTMP_VER=1.2.2
+ARG APK_MIRROR=mirrors.tuna.tsinghua.edu.cn
+ARG PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
 
 WORKDIR $APP_WORKDIR
 
 COPY Pipfile* ./
 
-RUN apk add --no-cache gcc musl-dev python3-dev libffi-dev zlib-dev jpeg-dev wget make pcre-dev openssl-dev \
-  && pip install pipenv \
-  && PIPENV_VENV_IN_PROJECT=1 pipenv install --deploy
+RUN sed -i "s#dl-cdn.alpinelinux.org#${APK_MIRROR}#g" /etc/apk/repositories \
+  && apk add --no-cache gcc musl-dev python3-dev libffi-dev zlib-dev jpeg-dev wget make pcre-dev openssl-dev \
+  && pip install pipenv -i ${PIP_INDEX_URL} --trusted-host ${APK_MIRROR} \
+  && PIPENV_VENV_IN_PROJECT=1 PIP_INDEX_URL=${PIP_INDEX_URL} PIP_TRUSTED_HOST=${APK_MIRROR} pipenv install --deploy
 
 RUN wget https://nginx.org/download/nginx-${NGINX_VER}.tar.gz && \
     tar xzf nginx-${NGINX_VER}.tar.gz
@@ -32,6 +35,7 @@ RUN ./configure \
 FROM python:3.14-alpine
 
 ARG APP_WORKDIR=/iptv-api
+ARG APK_MIRROR=mirrors.tuna.tsinghua.edu.cn
 
 ENV APP_WORKDIR=$APP_WORKDIR
 ENV APP_PORT=5180
@@ -53,7 +57,8 @@ RUN mkdir -p /var/log/nginx && \
   ln -sf /dev/stdout /var/log/nginx/access.log && \
   ln -sf /dev/stderr /var/log/nginx/error.log
 
-RUN apk add --no-cache ffmpeg pcre
+RUN sed -i "s#dl-cdn.alpinelinux.org#${APK_MIRROR}#g" /etc/apk/repositories \
+  && apk add --no-cache ffmpeg pcre
 
 EXPOSE $NGINX_HTTP_PORT
 

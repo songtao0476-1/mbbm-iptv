@@ -158,7 +158,7 @@ async def get_speed_with_download(url: str, headers: dict = None, session: Any =
         async with _limit(semaphore):
             start_time = time()
             last_sample_time = start_time
-            async with session.get(url, headers=headers, timeout=request_timeout) as response:
+            async with session.get(url, headers=headers, timeout=request_timeout, allow_redirects=True) as response:
                 if response.status != 200:
                     raise Exception("Invalid response")
                 delay = int(round((time() - start_time) * 1000))
@@ -249,7 +249,7 @@ async def get_url_content(url: str, headers: dict = None, session: Any = None,
     content = ""
     try:
         async with _limit(semaphore):
-            async with session.get(url, headers=headers, timeout=timeout) as response:
+            async with session.get(url, headers=headers, timeout=timeout, allow_redirects=True) as response:
                 if response.status == 200:
                     payload = await response.content.read(playlist_max_bytes + 1)
                     if len(payload) > playlist_max_bytes:

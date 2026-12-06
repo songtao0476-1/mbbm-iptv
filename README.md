@@ -94,7 +94,7 @@ D=/share/CACHEDEV5_DATA/.qpkg/container-station/bin/docker
 $D build -t mbbm-iptv:latest /share/CACHEDEV5_DATA/mbbm-iptv/src
 ```
 
-现网容器 `iptv-api` 仍运行上游镜像，与自研基线并行存在，替换前需单独确认。
+现网容器为自研 `mbbm-iptv`。2026-11-27 已完成收口：旧 iptv-api 容器与目录均已下线，数据挂载在 /share/CACHEDEV5_DATA/mbbm-iptv/data。
 
 ## 版本管理
 
@@ -106,3 +106,46 @@ $D build -t mbbm-iptv:latest /share/CACHEDEV5_DATA/mbbm-iptv/src
 
 品牌化改造前整包备份：`/share/CACHEDEV5_DATA/mbbm-iptv/backup/src.pre-brand.<时间戳>.tar.gz`
 现网配置备份：`/share/CACHEDEV5_DATA/iptv-api/config/config.ini.bak.<时间戳>`
+
+## 现网部署现状（2026-11-27 收口）
+
+| 项 | 值 |
+| --- | --- |
+| 容器名 | `mbbm-iptv` |
+| 镜像 | `mbbm-iptv:latest`（= `mbbm-iptv:logo20261125152626`，2026-11-25 15:26 构建） |
+| 网络 | host（nginx 直占 8088，rtmp 1935，app 127.0.0.1:5180） |
+| 重启策略 | unless-stopped |
+| 数据挂载 | `/share/CACHEDEV5_DATA/mbbm-iptv/data/config` → `/iptv-api/config`；`.../data/output` → `/iptv-api/output` |
+| 生产配置快照 | `/share/CACHEDEV5_DATA/mbbm-iptv/config-prod`（以此为准，src/config 仅作上游基线） |
+| 关键环境变量 | `NGINX_HTTP_PORT=8088`、`PUBLIC_URL=http://192.168.0.119:8088`、`APP_PORT=5180`、`APP_WORKDIR=/iptv-api`、`TZ=Asia/Shanghai` |
+
+### 重建命令
+
+```sh
+D=/share/CACHEDEV5_DATA/.qpkg/container-station/bin/docker
+$D rm -f mbbm-iptv
+$D run -d --name mbbm-iptv --network host --restart unless-stopped \
+  -e TZ=Asia/Shanghai -e LANG=C.UTF-8 -e PYTHONUNBUFFERED=1 -e PYTHONIOENCODING=utf-8 \
+  -e NGINX_HTTP_PORT=8088 -e NGINX_RTMP_PORT=1935 -e APP_PORT=5180 -e APP_WORKDIR=/iptv-api \
+  -e PUBLIC_URL=http://192.168.0.119:8088 \
+  -v /share/CACHEDEV5_DATA/mbbm-iptv/data/config:/iptv-api/config \
+  -v /share/CACHEDEV5_DATA/mbbm-iptv/data/output:/iptv-api/output \
+  mbbm-iptv:latest
+```
+
+### 本次收口做了什么
+
+1. 生产配置回流至 `config-prod`（local.txt 4160B、config.ini 生产调优），仓库可复现生产行为。
+2. 数据从 `/share/CACHEDEV5_DATA/iptv-api` 迁至 `mbbm-iptv/data`，容器重建指向新路径，8088 中断约 1 分钟。
+3. 旧目录整体归档至 `backup/iptv-api.removed.20261127-171856`，另有打包 `backup/iptv-api-data.20261127-171856.tar.gz`（3.6M）。
+
+### 回滚
+
+```sh
+D=/share/CACHEDEV5_DATA/.qpkg/container-station/bin/docker
+$D rm -f mbbm-iptv
+$D run -d --name mbbm-iptv --network host --restart unless-stopped \
+  -v /share/CACHEDEV5_DATA/mbbm-iptv/backup/iptv-api.removed.20261127-171856/config:/iptv-api/config \
+  -v /share/CACHEDEV5_DATA/mbbm-iptv/backup/iptv-api.removed.20261127-171856/output:/iptv-api/output \
+  mbbm-iptv:latest
+```

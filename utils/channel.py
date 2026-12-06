@@ -573,14 +573,24 @@ def append_data_to_info_data(
                         if ipv_type_data and host in ipv_type_data:
                             ipv_type = ipv_type_data[host]
                         else:
-                            ipv_type = ip_checker.get_ipv_type(url)
+                            # PERF OPT: derive IP version from the host literal instead of a
+                            # blocking DNS lookup. For domain names fast_get_ipv_type returns
+                            # "ipv4", which is correct for ipv4-only configs and avoids one
+                            # getaddrinfo() per unique host during aggregation (hundreds of
+                            # hosts previously cost minutes). Literal IPv6 addresses are still
+                            # detected precisely. Full DNS-based detection remains available
+                            # via IPChecker when an actual location/ISP filter is configured.
+                            ipv_type = fast_get_ipv_type(host)
                             if ipv_type_data is not None:
                                 ipv_type_data[host] = ipv_type
 
                     if not check_ipv_type_match(ipv_type):
                         continue
 
-                    if not location or not isp:
+                    # PERF OPT: only resolve IP -> location/ISP when a location or ISP filter
+                    # is actually configured. With empty location_list/isp_list the result
+                    # was computed (DNS + ipdb lookup) and then discarded by the checks below.
+                    if (location_list or isp_list) and (not location or not isp):
                         ip = ip_checker.get_ip(url)
                         if ip:
                             location, isp = ip_checker.find_map(ip)

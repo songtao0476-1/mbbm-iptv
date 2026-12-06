@@ -55,11 +55,13 @@ case "$BUMP" in
   *) echo "错误: --bump 只能是 patch|minor|major" >&2; exit 1 ;;
 esac
 
+NEW_VERSION=""
 if [[ -n "$BUMP" ]]; then
   BUILD_TIME="$(date '+%Y-%m-%d %H:%M:%S')"
   export BUILD_TIME
-  python3 - "$BUMP" <<'PY'
+  NEW_VERSION="$(python3 - "$BUMP" <<'PY'
 import json
+import os
 import pathlib
 import sys
 
@@ -74,20 +76,21 @@ elif part == "minor":
 else:
     patch += 1
 data["version"] = f"{major}.{minor}.{patch}"
-data["build_time"] = __import__("os").environ["BUILD_TIME"]
+data["build_time"] = os.environ["BUILD_TIME"]
 path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 print(data["version"])
 PY
+)"
   if (( DRY_RUN )); then
-    echo "[dry-run] 将提交版本升级: $(python3 -c 'import json;print(json.load(open("version.json"))["version"])')"
+    echo "[dry-run] 将提交版本升级: ${NEW_VERSION}"
     git checkout -- version.json
   else
     git add version.json
-    git commit -m "chore(release): v$(python3 -c 'import json;print(json.load(open("version.json"))["version"])')"
+    git commit -m "chore(release): v${NEW_VERSION}"
   fi
 fi
 
-VERSION="$(python3 -c 'import json; print(json.load(open("version.json"))["version"])')"
+VERSION="${NEW_VERSION:-$(python3 -c 'import json; print(json.load(open("version.json"))["version"])')}"
 TAG="v${VERSION}"
 
 if git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null; then

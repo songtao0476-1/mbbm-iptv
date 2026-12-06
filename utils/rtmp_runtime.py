@@ -7,6 +7,8 @@ import sys
 from collections.abc import Callable
 from functools import lru_cache
 
+from utils.env_compat import getenv as env_get
+
 
 def find_homebrew_executable() -> str | None:
     candidates = [
@@ -25,7 +27,7 @@ def find_homebrew_executable() -> str | None:
 
 
 def find_nginx_executable() -> str | None:
-    configured = os.getenv("IPTV_API_NGINX_PATH", "").strip()
+    configured = str(env_get("MBBM_IPTV_NGINX_PATH", "")).strip()
     candidates = [
         configured,
         shutil.which("nginx"),
@@ -38,7 +40,7 @@ def find_nginx_executable() -> str | None:
 
 
 def find_rtmp_module() -> str | None:
-    configured = os.getenv("IPTV_API_NGINX_RTMP_MODULE", "").strip()
+    configured = str(env_get("MBBM_IPTV_NGINX_RTMP_MODULE", "")).strip()
     patterns = [
         "/opt/homebrew/opt/*/modules/ngx_rtmp_module.so",
         "/usr/local/opt/*/modules/ngx_rtmp_module.so",

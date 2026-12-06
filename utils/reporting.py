@@ -14,6 +14,7 @@ from typing import Any, Callable, TextIO
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 import utils.constants as constants
+from utils.env_compat import getenv as env_get
 
 try:
     from rich.console import Console
@@ -195,7 +196,7 @@ class Reporter:
             and self.stream.isatty()
             and os.getenv("TERM", "").lower() not in {"dumb", "unknown"}
             and not os.getenv("GITHUB_ACTIONS")
-            and not os.getenv("IPTV_API_PLAIN_OUTPUT")
+            and not env_get("MBBM_IPTV_PLAIN_OUTPUT")
         )
         if self._interactive and Console is not None:
             self._rich_console = Console(file=self.stream, color_system="auto", markup=False)

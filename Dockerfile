@@ -1,6 +1,6 @@
 FROM python:3.14-alpine AS builder
 
-ARG APP_WORKDIR=/iptv-api
+ARG APP_WORKDIR=/mbbm-iptv
 ARG NGINX_VER=1.27.4
 ARG RTMP_VER=1.2.2
 ARG APK_MIRROR=mirrors.tuna.tsinghua.edu.cn
@@ -34,7 +34,7 @@ RUN ./configure \
 
 FROM python:3.14-alpine
 
-ARG APP_WORKDIR=/iptv-api
+ARG APP_WORKDIR=/mbbm-iptv
 ARG APK_MIRROR=mirrors.tuna.tsinghua.edu.cn
 
 ENV APP_WORKDIR=$APP_WORKDIR
@@ -62,9 +62,9 @@ RUN sed -i "s#dl-cdn.alpinelinux.org#${APK_MIRROR}#g" /etc/apk/repositories \
 
 EXPOSE $NGINX_HTTP_PORT
 
-COPY entrypoint.sh /iptv-api-entrypoint.sh
+COPY entrypoint.sh /mbbm-iptv-entrypoint.sh
 
-COPY config /iptv-api-config
+COPY config /mbbm-iptv-config
 
 COPY nginx.conf.template /etc/nginx/nginx.conf.template
 
@@ -72,6 +72,6 @@ RUN mkdir -p /usr/local/nginx/html
 
 COPY stat.xsl /usr/local/nginx/html/stat.xsl
 
-RUN chmod +x /iptv-api-entrypoint.sh
+RUN chmod +x /mbbm-iptv-entrypoint.sh
 
-ENTRYPOINT ["python", "-m", "utils.docker_compat", "/iptv-api-entrypoint.sh"]
+ENTRYPOINT ["python", "-m", "utils.docker_compat", "/mbbm-iptv-entrypoint.sh"]

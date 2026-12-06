@@ -2,6 +2,8 @@ import os
 import shutil
 import sys
 
+from utils.env_compat import getenv as env_get
+
 
 _MACOS_SEARCH_DIRS = (
     "/opt/homebrew/bin",
@@ -19,7 +21,7 @@ def _usable_executable(path: str | None) -> str | None:
 
 
 def _resolve_executable(name: str, env_var: str, companion_env_var: str) -> str | None:
-    configured = _usable_executable(os.environ.get(env_var))
+    configured = _usable_executable(env_get(env_var))
     if configured:
         return configured
 
@@ -27,7 +29,7 @@ def _resolve_executable(name: str, env_var: str, companion_env_var: str) -> str 
     if discovered:
         return os.path.abspath(discovered)
 
-    companion = os.environ.get(companion_env_var)
+    companion = env_get(companion_env_var)
     if companion:
         sibling = shutil.which(name, path=os.path.dirname(companion))
         if sibling:
@@ -45,14 +47,14 @@ def _resolve_executable(name: str, env_var: str, companion_env_var: str) -> str 
 def resolve_ffmpeg_executable() -> str | None:
     return _resolve_executable(
         "ffmpeg",
-        "IPTV_API_FFMPEG_PATH",
-        "IPTV_API_FFPROBE_PATH",
+        "MBBM_IPTV_FFMPEG_PATH",
+        "MBBM_IPTV_FFPROBE_PATH",
     )
 
 
 def resolve_ffprobe_executable() -> str | None:
     return _resolve_executable(
         "ffprobe",
-        "IPTV_API_FFPROBE_PATH",
-        "IPTV_API_FFMPEG_PATH",
+        "MBBM_IPTV_FFPROBE_PATH",
+        "MBBM_IPTV_FFMPEG_PATH",
     )

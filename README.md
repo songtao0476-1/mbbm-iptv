@@ -12,9 +12,9 @@ docker build -t mbbm-iptv:latest .
 docker run -d --name mbbm-iptv --network host --restart unless-stopped \
   -e TZ=Asia/Shanghai -e LANG=C.UTF-8 -e PYTHONUNBUFFERED=1 \
   -e NGINX_HTTP_PORT=8088 -e NGINX_RTMP_PORT=1935 -e APP_PORT=5180 \
-  -e APP_WORKDIR=/iptv-api \
-  -v "$PWD/config:/iptv-api/config" \
-  -v "$PWD/output:/iptv-api/output" \
+  -e APP_WORKDIR=/mbbm-iptv \
+  -v "$PWD/config:/mbbm-iptv/config" \
+  -v "$PWD/output:/mbbm-iptv/output" \
   mbbm-iptv:latest
 ```
 
@@ -34,13 +34,13 @@ docker run -d --name mbbm-iptv --network host --restart unless-stopped \
 | `desktop_ui/*` | 应用名、窗口标题、User-Agent、作者入口、临时文件前缀 → MBBM-IPTV |
 | `service/app.py` | 服务标识 → `mbbm-iptv-desktop-service` |
 | `utils/diagnostics.py` | 诊断归档名 → `mbbm-iptv-*` |
+| `Dockerfile` / `entrypoint.sh` / `nginx.conf.template` / `docker-compose.yml` / `Pipfile` | 容器路径 → `/mbbm-iptv*` |
+| `utils/env_compat.py` + 各调用点 | 环境变量前缀 → `MBBM_IPTV_*` |
 | `Dockerfile` / `docker-compose.yml` / `Pipfile` | 镜像名与容器名 → `mbbm-iptv` |
 
-为保持既有部署与构建链兼容，以下内部标识**刻意保留原值**，它们不是对外品牌：
+**向后兼容**：`utils/env_compat.py` 仍接受旧前缀 `IPTV_API_*`；`entrypoint.sh` 在 `/mbbm-iptv-config` 不存在时回退到 `/iptv-api-config`。因此旧镜像/旧容器不需要立即重建也能运行新版代码，但新构建与新部署统一使用自有命名。
 
-- 容器内工作目录 `/iptv-api`，以及 `/iptv-api-config`、`/iptv-api-entrypoint.sh` 等 COPY 路径
-- 环境变量前缀 `IPTV_API_*`（entrypoint、服务与外部 compose/脚本均已依赖）
-- `APP_PORT`、`NGINX_HTTP_PORT`、`NGINX_RTMP_PORT` 等运行时端口变量
+`APP_PORT`、`NGINX_HTTP_PORT`、`NGINX_RTMP_PORT` 等运行时端口变量名保持通用，不属于品牌标识。
 
 上游许可证与署名按开源协议保留，见文末「致谢与许可」及 `NOTICE.md`。
 
@@ -92,10 +92,10 @@ $D build -t mbbm-iptv:latest "$SRC"
 $D rm -f mbbm-iptv
 $D run -d --name mbbm-iptv --network host --restart unless-stopped \
   -e TZ=Asia/Shanghai -e LANG=C.UTF-8 -e PYTHONUNBUFFERED=1 -e PYTHONIOENCODING=utf-8 \
-  -e NGINX_HTTP_PORT=8088 -e NGINX_RTMP_PORT=1935 -e APP_PORT=5180 -e APP_WORKDIR=/iptv-api \
+  -e NGINX_HTTP_PORT=8088 -e NGINX_RTMP_PORT=1935 -e APP_PORT=5180 -e APP_WORKDIR=/mbbm-iptv \
   -e PUBLIC_URL=http://<你的服务地址>:8088 \
-  -v "$DATA/config:/iptv-api/config" \
-  -v "$DATA/output:/iptv-api/output" \
+  -v "$DATA/config:/mbbm-iptv/config" \
+  -v "$DATA/output:/mbbm-iptv/output" \
   mbbm-iptv:latest
 ```
 

@@ -20,6 +20,7 @@ from utils.channel_operations import ChannelOperations
 from utils.channel_repository import append_stream_samples
 from utils.config import config
 from utils.rtmp_stats import fetch_rtmp_snapshot
+from utils.env_compat import insert_both
 
 
 class UpdateWorker(QObject):
@@ -457,7 +458,7 @@ class ServiceProcessController(QObject):
                 *service_arguments,
             ])
         environment = self.process.processEnvironment()
-        environment.insert("IPTV_API_SKIP_VERSION_CHECK", "1")
+        insert_both(environment, "MBBM_IPTV_SKIP_VERSION_CHECK", "1")
         environment.insert("PYTHONIOENCODING", "utf-8:replace")
         self.process.setProcessEnvironment(environment)
         self.process.readyReadStandardOutput.connect(self._read_output)

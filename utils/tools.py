@@ -30,6 +30,7 @@ from utils.identity import stable_result_id
 from utils.types import ChannelData
 from utils.run_state import read_run_state
 from utils.resources import resource_path
+from utils.env_compat import getenv as env_get
 
 opencc_t2s = OpenCC("t2s")
 
@@ -422,7 +423,7 @@ def get_epg_url():
     """
     Get the epg result url
     """
-    artifact_base_url = os.getenv("IPTV_API_ARTIFACT_BASE_URL", "").strip()
+    artifact_base_url = str(env_get("MBBM_IPTV_ARTIFACT_BASE_URL", "")).strip()
     if artifact_base_url:
         return f"{artifact_base_url.rstrip('/')}/epg.gz"
     if os.getenv("GITHUB_ACTIONS"):

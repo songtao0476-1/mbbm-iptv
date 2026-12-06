@@ -6,7 +6,8 @@ import tempfile
 from pathlib import Path
 
 
-DATA_DIRECTORY_ENV = "IPTV_API_DATA_DIR"
+DATA_DIRECTORY_ENV = "MBBM_IPTV_DATA_DIR"
+LEGACY_DATA_DIRECTORY_ENV = "IPTV_API_DATA_DIR"
 DATA_DIRECTORY_OPTION = "--data-dir"
 DATA_DIRECTORY_SETTING = "runtime/data_directory"
 
@@ -86,7 +87,11 @@ def prepare_runtime_directory(
     """
     environ = os.environ if environ is None else environ
     option_directory = _take_directory_option(argv)
-    requested_directory = option_directory or environ.get(DATA_DIRECTORY_ENV, "").strip()
+    requested_directory = (
+        option_directory
+        or environ.get(DATA_DIRECTORY_ENV, "").strip()
+        or environ.get(LEGACY_DATA_DIRECTORY_ENV, "").strip()
+    )
     frozen = getattr(sys, "frozen", False) if frozen is None else frozen
     directory_validated = False
 
@@ -117,4 +122,5 @@ def prepare_runtime_directory(
 
     os.chdir(directory)
     environ[DATA_DIRECTORY_ENV] = str(directory)
+    environ[LEGACY_DATA_DIRECTORY_ENV] = str(directory)
     return directory

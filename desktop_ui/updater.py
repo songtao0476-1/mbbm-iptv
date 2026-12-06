@@ -12,6 +12,8 @@ import time
 import zipfile
 from pathlib import Path
 
+from utils.env_compat import both as env_both
+
 
 class UpdateError(RuntimeError):
     pass
@@ -154,7 +156,7 @@ def install_update(pid: int, archive: Path, target: Path, expected_sha256: str) 
         entry = application_entry(target)
         process = subprocess.Popen([str(entry)], cwd=str(target), env={
             **os.environ,
-            "IPTV_API_UPDATE_HEALTH_FILE": str(marker),
+            **env_both("MBBM_IPTV_UPDATE_HEALTH_FILE", str(marker)),
         })
         deadline = time.monotonic() + 20
         while time.monotonic() < deadline:

@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 from qfluentwidgets import Theme, setFontFamilies, setTheme, setThemeColor
 
 from desktop_ui.runtime import RuntimeDirectoryError, prepare_runtime_directory
+from utils.env_compat import pop as pop_env
 
 
 def _prepare_runtime():
@@ -44,7 +45,7 @@ def _configure_fonts():
 
 
 def _confirm_update_launch():
-    path = os.environ.pop("IPTV_API_UPDATE_HEALTH_FILE", "")
+    path = pop_env("MBBM_IPTV_UPDATE_HEALTH_FILE", "")
     if not path:
         return
     try:

@@ -55,14 +55,14 @@ http {
         }
 
         location /epg/ {
-            root /iptv-api/output;
+            root /mbbm-iptv/output;
             add_header Cache-Control "public, max-age=10800" always;
             add_header Access-Control-Allow-Origin * always;
         }
 
         # 频道台标本地化：直接服务 config/logo 下的本地图片，避免列表拉取时代理到第三方台标站
         location /logo/ {
-            root /iptv-api/config;
+            root /mbbm-iptv/config;
             default_type image/png;
             add_header Cache-Control "public, max-age=2592000" always;
             add_header Access-Control-Allow-Origin * always;

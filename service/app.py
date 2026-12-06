@@ -13,6 +13,7 @@ from utils.tools import get_result_file_content, resource_path, get_public_url, 
 from utils.config import config
 from utils.resources import bundled_resource_path
 import utils.constants as constants
+from utils.env_compat import getenv as env_get
 import atexit
 from service.rtmp import start_rtmp_service, stop_rtmp_service, app_rtmp_url, hls_temp_path, STREAMS_LOCK, \
     hls_running_streams, start_hls_to_rtmp, start_hls_to_rtmp_async, hls_last_access, HLS_IDLE_TIMEOUT, \
@@ -45,7 +46,7 @@ def _configure_service_output():
 
 
 def _start_version_check():
-    if os.getenv("IPTV_API_SKIP_VERSION_CHECK"):
+    if env_get("MBBM_IPTV_SKIP_VERSION_CHECK"):
         return
     version = str(get_version_info().get("version") or "0")
 

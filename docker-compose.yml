@@ -10,8 +10,8 @@ services:
       - "${PORT:-80}:8080"
 
     volumes:
-      - /iptv-api/config:/iptv-api/config
-      - /iptv-api/output:/iptv-api/output
+      - /mbbm-iptv/config:/mbbm-iptv/config
+      - /mbbm-iptv/output:/mbbm-iptv/output
 
     environment:
       PUBLIC_SCHEME: "http"

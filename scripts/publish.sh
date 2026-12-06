@@ -12,9 +12,18 @@ usage() {
   echo "  --dry-run 只检查并打印将要执行的操作，不修改仓库、不推送"
 }
 
-for arg in "$@"; do
+for ((i = 1; i <= $#; i++)); do
+  arg="${!i}"
   case "$arg" in
     --bump=*) BUMP="${arg#--bump=}" ;;
+    --bump)
+      i=$((i + 1))
+      if (( i > $# )); then
+        echo "错误: --bump 缺少取值" >&2
+        exit 1
+      fi
+      BUMP="${!i}"
+      ;;
     --dry-run) DRY_RUN=1 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "未知参数: $arg" >&2; usage >&2; exit 1 ;;

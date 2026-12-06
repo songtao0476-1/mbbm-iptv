@@ -2,9 +2,6 @@
 set -e
 
 CONFIG_SOURCE=/mbbm-iptv-config
-if [ ! -d "$CONFIG_SOURCE" ] && [ -d /iptv-api-config ]; then
-  CONFIG_SOURCE=/iptv-api-config
-fi
 
 for file in "$CONFIG_SOURCE"/*; do
   filename=$(basename "$file")
@@ -18,7 +15,6 @@ done
 
 # Multiple processes share Docker stdout; use stable line-oriented progress there.
 export MBBM_IPTV_PLAIN_OUTPUT=1
-export IPTV_API_PLAIN_OUTPUT=1
 
 : "${APP_PORT:=$APP_PORT}"
 : "${NGINX_HTTP_PORT:=$NGINX_HTTP_PORT}"
@@ -43,4 +39,4 @@ nginx -g 'daemon off;' &
 
 python -u $APP_WORKDIR/main.py &
 
-exec env MBBM_IPTV_SKIP_VERSION_CHECK=1 IPTV_API_SKIP_VERSION_CHECK=1 python -u -m gunicorn service.app:app -b 127.0.0.1:$APP_PORT --workers=1 --timeout=1000
+exec env MBBM_IPTV_SKIP_VERSION_CHECK=1 python -u -m gunicorn service.app:app -b 127.0.0.1:$APP_PORT --workers=1 --timeout=1000

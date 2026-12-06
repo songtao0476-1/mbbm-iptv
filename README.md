@@ -42,7 +42,7 @@ docker run -d --name mbbm-iptv --network host --restart unless-stopped \
 | `utils/env_compat.py` + 各调用点 | 环境变量前缀 → `MBBM_IPTV_*` |
 | `Dockerfile` / `docker-compose.yml` / `Pipfile` | 镜像名与容器名 → `mbbm-iptv` |
 
-**向后兼容**：`utils/env_compat.py` 仍接受旧前缀 `IPTV_API_*`；`entrypoint.sh` 在 `/mbbm-iptv-config` 不存在时回退到 `/iptv-api-config`。因此旧镜像/旧容器不需要立即重建也能运行新版代码，但新构建与新部署统一使用自有命名。
+**向后兼容**：`utils/env_compat.py` 仍接受旧前缀 `IPTV_API_*`，旧镜像/旧容器在运行新版 Python 代码时不需要立即重建；但新构建的镜像、入口脚本与部署参数已统一使用 `/mbbm-iptv` 与 `MBBM_IPTV_*`，不再保留旧路径回退。
 
 `APP_PORT`、`NGINX_HTTP_PORT`、`NGINX_RTMP_PORT` 等运行时端口变量名保持通用，不属于品牌标识。
 

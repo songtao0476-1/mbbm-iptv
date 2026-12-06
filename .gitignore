@@ -3,6 +3,5 @@ __pycache__/
 *.pyc
 output/
 *.log
-*.bak
-*.bak.*
+*.bak*
 .DS_Store

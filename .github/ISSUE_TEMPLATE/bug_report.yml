@@ -1,0 +1,42 @@
+name: 问题反馈
+description: 报告聚合、测速或播放异常
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: 问题描述
+      description: 发生了什么，期望的结果是什么？
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 部署方式、配置变更、触发操作
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 相关日志
+      description: 请粘贴关键日志，注意先移除订阅地址和令牌
+      render: shell
+  - type: input
+    id: version
+    attributes:
+      label: 版本
+      placeholder: "v3.1.0 或 commit sha"
+    validations:
+      required: true
+  - type: dropdown
+    id: deploy
+    attributes:
+      label: 部署方式
+      options:
+        - Docker / Container Station
+        - 桌面客户端
+        - 源码直接运行
+    validations:
+      required: true

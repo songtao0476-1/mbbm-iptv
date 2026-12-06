@@ -1,5 +1,9 @@
 # MBBM-IPTV
 
+[![Release](https://img.shields.io/github/v/release/songtao0476-1/mbbm-iptv)](https://github.com/songtao0476-1/mbbm-iptv/releases)
+[![Publish Release](https://github.com/songtao0476-1/mbbm-iptv/actions/workflows/release.yml/badge.svg)](https://github.com/songtao0476-1/mbbm-iptv/actions/workflows/release.yml)
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-blue.svg)](LICENSE)
+
 面向自有部署的 IPTV 直播源聚合、测速与播放列表输出服务。提供 Web 管理界面、桌面客户端和 Docker 部署方式，可将公开订阅源与本地频道接口聚合成 `/m3u`、`/txt`、`/epg` 等输出。
 
 ## 快速开始
@@ -18,7 +22,7 @@ docker run -d --name mbbm-iptv --network host --restart unless-stopped \
   mbbm-iptv:latest
 ```
 
-配置放在 `config/config.ini`，订阅源放在 `config/subscribe.txt`，本地频道放在 `config/local.txt`。服务启动后会按 `update_mode` 周期聚合与测速。
+配置放在 `config/config.ini`，订阅源放在 `config/subscribe.txt`，本地频道放在 `config/local.txt`。服务启动后会按 `update_mode` 周期聚合与测速。完整教程见 [中文](docs/tutorial.md) / [English](docs/tutorial_en.md)。
 
 ## 自研化改造
 

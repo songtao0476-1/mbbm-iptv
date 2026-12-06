@@ -1,0 +1,73 @@
+name: Publish Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to publish (e.g. v3.1.1)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release tag
+        id: release
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            TAG="${{ inputs.tag }}"
+          else
+            TAG="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+
+      - name: Validate tag against version.json
+        shell: bash
+        run: |
+          TAG="${{ steps.release.outputs.tag }}"
+          VERSION="$(python3 -c 'import json; print(json.load(open("version.json"))["version"])')"
+          if [ "v${VERSION}" != "${TAG}" ]; then
+            echo "::error::Tag ${TAG} does not match version.json (${VERSION})"
+            exit 1
+          fi
+          git rev-parse -q --verify "refs/tags/${TAG}" >/dev/null || {
+            echo "::error::Tag ${TAG} does not exist in the repository"
+            exit 1
+          }
+
+      - name: Build source archives
+        shell: bash
+        run: |
+          TAG="${{ steps.release.outputs.tag }}"
+          mkdir -p dist
+          git archive --format=tar.gz --prefix="mbbm-iptv-${TAG}/" -o "dist/mbbm-iptv-${TAG}-source.tar.gz" "$TAG"
+          git archive --format=zip --prefix="mbbm-iptv-${TAG}/" -o "dist/mbbm-iptv-${TAG}-source.zip" "$TAG"
+          cd dist && sha256sum mbbm-iptv-* > SHA256SUMS
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.release.outputs.tag }}
+        shell: bash
+        run: |
+          gh release create "$TAG" dist/* \
+            --title "MBBM-IPTV $TAG" \
+            --generate-notes \
+            --verify-tag

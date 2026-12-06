@@ -141,7 +141,7 @@ def install_update(pid: int, archive: Path, target: Path, expected_sha256: str) 
         raise UpdateError("当前应用目录不存在")
 
     wait_for_process(pid)
-    work_dir = Path(tempfile.mkdtemp(prefix=".iptv-api-update-", dir=target.parent))
+    work_dir = Path(tempfile.mkdtemp(prefix=".mbbm-iptv-update-", dir=target.parent))
     backup = target.with_name(f".{target.name}.previous")
     marker = target.parent / f".{target.name}.update-health.json"
     try:

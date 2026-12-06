@@ -21,7 +21,7 @@
   "msg.empty_all_results_filtered": "未生成频道数据：已聚合 {aggregated} 条接口，但测速或过滤后没有可输出结果。",
   "msg.empty_data_guidance": "下一步：在 {subscribe_file} 添加 txt/m3u 订阅地址，或在 {local_file} 添加本地频道接口。Docker 用户请确认挂载后的 /iptv-api/config/subscribe.txt 不是空文件。教程：{docs_url}",
   "msg.empty_template_guidance": "请检查模板文件 {template_file}，确保包含“频道分类,#genre#”和频道名称。教程：{docs_url}",
-  "msg.empty_data_docs_url": "http://192.168.0.119:3000/MBBM/mbbm-iptv/src/branch/main/docs/tutorial.md#添加数据源与更多",
+  "msg.empty_data_docs_url": "https://github.com/songtao0476-1/mbbm-iptv#快速开始",
   "msg.service_tip": "，可使用以下地址进行观看",
   "msg.service_run_success": "✅ 服务启动成功{service_tip}",
   "msg.whitelist_found": "✅ 白名单接口规则数量：{count}",

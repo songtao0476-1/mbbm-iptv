@@ -426,7 +426,7 @@ def get_epg_url():
     if artifact_base_url:
         return f"{artifact_base_url.rstrip('/')}/epg.gz"
     if os.getenv("GITHUB_ACTIONS"):
-        repository = os.getenv("GITHUB_REPOSITORY", "MBBM/mbbm-iptv")
+        repository = os.getenv("GITHUB_REPOSITORY", "songtao0476-1/mbbm-iptv")
         ref = os.getenv("GITHUB_REF", "gd")
         return join_url(config.cdn_url, f"https://raw.githubusercontent.com/{repository}/{ref}/output/epg/epg.gz")
     else:

@@ -5,8 +5,8 @@ from typing import Callable
 import requests
 
 
-REPOSITORY_URL = "http://192.168.0.119:3000/MBBM/mbbm-iptv"
-LATEST_RELEASE_API = "http://192.168.0.119:3000/api/v1/repos/MBBM/mbbm-iptv/releases/latest"
+REPOSITORY_URL = "https://github.com/songtao0476-1/mbbm-iptv"
+LATEST_RELEASE_API = "https://api.github.com/repos/songtao0476-1/mbbm-iptv/releases/latest"
 VERSION_CHECK_INTERVAL_SECONDS = 6 * 60 * 60
 
 

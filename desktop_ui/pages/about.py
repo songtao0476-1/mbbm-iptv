@@ -47,7 +47,7 @@ class AboutPage(QWidget):
         identity = QVBoxLayout()
         identity.addWidget(SubtitleLabel(str(info.get("name") or "MBBM-IPTV"), self))
         self.version_label = BodyLabel(t("desktop.version_value").format(version=info.get("version") or "--"), self)
-        self.author_label = BodyLabel(t("desktop.author_value").format(author="Guovin"), self)
+        self.author_label = BodyLabel(t("desktop.author_value").format(author="MBBM"), self)
         identity.addWidget(self.version_label)
         identity.addWidget(self.author_label)
         identity.addStretch(1)
@@ -105,7 +105,7 @@ class AboutPage(QWidget):
         card_layout.addLayout(actions)
 
         self.repository_button = HyperlinkButton(FluentIcon.GITHUB, REPOSITORY_URL, t("desktop.github_repository"), self)
-        self.author_button = HyperlinkButton(FluentIcon.PEOPLE, "https://github.com/Guovin", t("desktop.author_homepage"), self)
+        self.author_button = HyperlinkButton(FluentIcon.PEOPLE, "https://github.com/songtao0476-1", t("desktop.author_homepage"), self)
         self.changelog_button = PushButton(FluentIcon.DOCUMENT, t("desktop.view_changelog"), self.version_card)
         self.changelog_button.clicked.connect(self._show_changelog)
         secondary_actions = QHBoxLayout()
@@ -340,7 +340,7 @@ class AboutPage(QWidget):
 
     def retranslate(self):
         self.version_label.setText(t("desktop.version_value").format(version=self.info.get("version") or "--"))
-        self.author_label.setText(t("desktop.author_value").format(author="Guovin"))
+        self.author_label.setText(t("desktop.author_value").format(author="MBBM"))
         self.check_button.setText(t("desktop.check_updates"))
         auto_check_text = t("desktop.auto_check_updates")
         self.auto_check_switch.setOnText(auto_check_text)

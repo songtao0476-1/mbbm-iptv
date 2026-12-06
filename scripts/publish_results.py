@@ -451,7 +451,7 @@ def prepare_pages_site(
         release_url = f"https://github.com/{repository}/{release_path}"
         release_footer = f"""<p>{_localized('本次运行存档：', 'Run archive: ')}
           <a class="inline-release-link" href="{html.escape(release_url, quote=True)}" target="_blank" rel="noopener noreferrer">Release</a></p>"""
-    if repository.lower() == "mbbm/mbbm-iptv":
+    if repository.lower() == "songtao0476-1/mbbm-iptv":
         fork_url = f"https://github.com/{repository}/fork"
         escaped_fork_url = html.escape(fork_url, quote=True)
         main_repository_notice = f"""

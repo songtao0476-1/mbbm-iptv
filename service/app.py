@@ -28,7 +28,7 @@ import mimetypes
 app = Flask(__name__)
 log = logging.getLogger('werkzeug')
 log.setLevel(logging.ERROR)
-SERVICE_ID = "iptv-api-desktop-service"
+SERVICE_ID = "mbbm-iptv-desktop-service"
 _service_parent_pid = 0
 _service_started_at = time.time()
 

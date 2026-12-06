@@ -21,7 +21,7 @@
   "msg.empty_all_results_filtered": "No channel data was generated: {aggregated} interfaces were aggregated, but speed testing or filters left no output.",
   "msg.empty_data_guidance": "Next: add a txt/m3u subscription URL to {subscribe_file}, or add local channel interfaces to {local_file}. Docker users should verify that the mounted /iptv-api/config/subscribe.txt is not empty. Tutorial: {docs_url}",
   "msg.empty_template_guidance": "Check the template file {template_file} and ensure that it contains “Category,#genre#” and channel names. Tutorial: {docs_url}",
-  "msg.empty_data_docs_url": "http://192.168.0.119:3000/MBBM/mbbm-iptv/src/branch/main/docs/tutorial_en.md#add-data-sources-and-more",
+  "msg.empty_data_docs_url": "https://github.com/songtao0476-1/mbbm-iptv#quick-start",
   "msg.service_tip": ", You can watch it at the following address",
   "msg.service_run_success": "✅ Service run successful{service_tip}",
   "msg.whitelist_found": "✅ Whitelist interface rules count: {count}",

@@ -35,7 +35,7 @@ def _take_directory_option(argv: list[str]) -> str | None:
 def _writable_directory(path: Path) -> bool:
     try:
         path.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(dir=path, prefix=".iptv-api-write-", delete=True):
+        with tempfile.NamedTemporaryFile(dir=path, prefix=".mbbm-iptv-write-", delete=True):
             pass
         return True
     except OSError:

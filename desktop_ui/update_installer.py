@@ -34,7 +34,7 @@ def bundled_updater_path(executable: str | None = None, platform_name: str | Non
 
 def _writable_directory(path: Path) -> bool:
     try:
-        probe = path / ".iptv-api-update-write-test"
+        probe = path / ".mbbm-iptv-update-write-test"
         with open(probe, "xb"):
             pass
         probe.unlink()

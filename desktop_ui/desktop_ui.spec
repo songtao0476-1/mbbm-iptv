@@ -137,7 +137,7 @@ if sys.platform == "darwin":
         collection,
         name=f"{name}.app",
         icon="../static/images/macos_app_icon.icns",
-        bundle_identifier="com.iptv-api.desktop",
+        bundle_identifier="com.mbbm.iptv.desktop",
         info_plist={
             "NSHighResolutionCapable": True,
             "CFBundleDisplayName": "IPTV API",

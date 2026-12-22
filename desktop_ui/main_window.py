@@ -20,6 +20,9 @@ from desktop_ui.pages.sources import SourcesPage
 from desktop_ui.pages.tasks import TasksPage
 from desktop_ui.models import ChannelLogoLoader
 from desktop_ui.widgets import NavigationStatusIndicator, apply_dialog_theme, localize_dialog_buttons
+from desktop_ui.browser_chrome import BrowserChrome
+from desktop_ui.desktop_preview import DesktopPipWindow, DesktopPreviewPage
+from desktop_ui.visual_effects import VisualShowcasePage, install_ambient_background, install_page_transitions
 from desktop_ui.platform_integration import set_macos_activation_policy, suspend_macos_window_flush
 import utils.constants as constants
 from utils.config import config, resource_path
@@ -101,12 +104,21 @@ class MainWindow(FluentWindow):
         self.tasks = TasksPage(self)
         self.settings = SettingsPage(self)
         self.about = AboutPage(self)
+        self.visual = VisualShowcasePage(self)
+        self.desktop_preview = DesktopPreviewPage(self)
+        self._desktop_pip = DesktopPipWindow(self)
+        self.desktop_preview.preview.frameCaptured.connect(self._desktop_pip.setFrame)
+        self._desktop_pip.hidden.connect(self._on_pip_hidden)
         self.dashboard_item = self.addSubInterface(self.dashboard, FluentIcon.HOME, t("desktop.dashboard"))
         self.channels_item = self.addSubInterface(self.channels, FluentIcon.LIBRARY, t("desktop.channel_center"))
         self.sources_item = self.addSubInterface(self.sources, FluentIcon.FOLDER, t("desktop.sources"))
         self.rtmp_item = self.addSubInterface(self.rtmp, FluentIcon.IOT, t("desktop.play_streaming"))
+        desktop_icon = getattr(FluentIcon, "DESKTOP", FluentIcon.GLOBE)
+        self.desktop_item = self.addSubInterface(self.desktop_preview, desktop_icon, t("desktop.desktop_preview"))
         self.logs_item = self.addSubInterface(self.logs, FluentIcon.COMMAND_PROMPT, t("desktop.logs"))
         self.tasks_item = self.addSubInterface(self.tasks, FluentIcon.HISTORY, t("desktop.task_history"))
+        visual_icon = getattr(FluentIcon, "BRUSH", FluentIcon.INFO)
+        self.visual_item = self.addSubInterface(self.visual, visual_icon, t("desktop.visual_showcase"))
         self.settings_item = self.addSubInterface(self.settings, FluentIcon.SETTING, t("desktop.settings"), NavigationItemPosition.BOTTOM)
         self.about_item = self.addSubInterface(self.about, FluentIcon.INFO, t("desktop.about"), NavigationItemPosition.BOTTOM)
         self._navigation_items = {
@@ -114,17 +126,56 @@ class MainWindow(FluentWindow):
             "channels": (self.channels_item, "desktop.channel_center", self.channels),
             "sources": (self.sources_item, "desktop.sources", self.sources),
             "rtmp": (self.rtmp_item, "desktop.play_streaming", self.rtmp),
+            "desktop": (self.desktop_item, "desktop.desktop_preview", self.desktop_preview),
             "logs": (self.logs_item, "desktop.logs", self.logs),
             "tasks": (self.tasks_item, "desktop.task_history", self.tasks),
+            "visual": (self.visual_item, "desktop.visual_showcase", self.visual),
             "settings": (self.settings_item, "desktop.settings", self.settings),
             "about": (self.about_item, "desktop.about", self.about),
         }
+        browser_tabs = [
+            (key, t(self._navigation_items[key][1]))
+            for key in ("dashboard", "channels", "sources", "rtmp", "desktop", "visual")
+        ]
+        self.browser_chrome = BrowserChrome(browser_tabs, self)
+        self._browser_history = ["dashboard"]
+        self._browser_index = 0
+        self._browser_navigating = False
+        chrome_container = QWidget(self)
+        chrome_layout = QVBoxLayout(chrome_container)
+        chrome_layout.setContentsMargins(0, 0, 0, 0)
+        chrome_layout.setSpacing(0)
+        self.widgetLayout.removeWidget(self.stackedWidget)
+        chrome_layout.addWidget(self.browser_chrome)
+        chrome_layout.addWidget(self.stackedWidget, 1)
+        self.widgetLayout.addWidget(chrome_container)
+        self.browser_chrome.tabRequested.connect(self._browser_switch)
+        self.browser_chrome.backRequested.connect(lambda: self._browser_step(-1))
+        self.browser_chrome.forwardRequested.connect(lambda: self._browser_step(1))
+        self.browser_chrome.homeRequested.connect(lambda: self._browser_switch("dashboard"))
+        self.browser_chrome.newTabRequested.connect(lambda: self._browser_switch("visual"))
+        self.browser_chrome.pipRequested.connect(self._toggle_desktop_pip)
+        self.browser_chrome.set_current("dashboard", t("desktop.dashboard"))
+        self.browser_chrome.set_history(False, False)
         self._navigation_statuses = {}
         self._navigation_indicators = {}
         for name, (item, _, _) in self._navigation_items.items():
             indicator = NavigationStatusIndicator(item)
             indicator.move(24, 3)
             self._navigation_indicators[name] = indicator
+        for name, accent in (
+            ("dashboard", "#2563EB"),
+            ("channels", "#7C3AED"),
+            ("sources", "#0EA5E9"),
+            ("rtmp", "#059669"),
+            ("desktop", "#EF4444"),
+            ("logs", "#64748B"),
+            ("tasks", "#EA580C"),
+            ("visual", "#2563EB"),
+            ("settings", "#64748B"),
+            ("about", "#7C3AED"),
+        ):
+            install_ambient_background(self._navigation_items[name][2], accent)
         self.language_item = self.navigationInterface.addItem(
             "languageToggle",
             FluentIcon.LANGUAGE,
@@ -236,6 +287,7 @@ class MainWindow(FluentWindow):
         self.rtmp_install_finished.connect(self._finish_rtmp_install)
         self.rtmp_install_output.connect(self._append_runtime_log)
         self.stackedWidget.currentChanged.connect(self._navigation_page_changed)
+        self._visual_transition_overlay = install_page_transitions(self)
         if self._start_runtime and config.open_service:
             self._start_service()
         else:
@@ -367,21 +419,30 @@ class MainWindow(FluentWindow):
             (self.channels_item, "desktop.channel_center"),
             (self.sources_item, "desktop.sources"),
             (self.rtmp_item, "desktop.play_streaming"),
+            (self.desktop_item, "desktop.desktop_preview"),
             (self.logs_item, "desktop.logs"),
             (self.tasks_item, "desktop.task_history"),
+            (self.visual_item, "desktop.visual_showcase"),
             (self.settings_item, "desktop.settings"),
             (self.about_item, "desktop.about"),
         )
         for item, key in navigation_items:
             text = t(key)
             item.setText(text)
+        self.browser_chrome.retranslate({
+            key: t(self._navigation_items[key][1])
+            for key in ("dashboard", "channels", "sources", "rtmp", "desktop", "visual")
+        })
+        self._desktop_pip.retranslate()
         for page in (
             self.dashboard,
             self.channels,
             self.sources,
             self.rtmp,
+            self.desktop_preview,
             self.logs,
             self.tasks,
+            self.visual,
             self.settings,
             self.about,
         ):
@@ -448,8 +509,62 @@ class MainWindow(FluentWindow):
         for name in self._navigation_statuses:
             self._refresh_navigation_status(name)
 
+    def _toggle_desktop_pip(self):
+        if self._desktop_pip.isVisible():
+            self._desktop_pip.hide()
+            return
+        preview = self.desktop_preview.preview
+        preview.set_keep_capturing(True)
+        if not preview._running:
+            preview.toggle()
+        self._desktop_pip.show()
+        self._desktop_pip.raise_()
+        self.browser_chrome.set_pip_active(True)
+
+    def _on_pip_hidden(self):
+        self.desktop_preview.preview.set_keep_capturing(False)
+        self.browser_chrome.set_pip_active(False)
+
+    def _browser_switch(self, key: str):
+        entry = self._navigation_items.get(key)
+        if not entry or self.stackedWidget.currentWidget() is entry[2]:
+            return
+        self.switchTo(entry[2])
+
+    def _browser_step(self, delta: int):
+        target = self._browser_index + delta
+        if target < 0 or target >= len(self._browser_history):
+            return
+        self._browser_index = target
+        self._browser_navigating = True
+        key = self._browser_history[target]
+        entry = self._navigation_items.get(key)
+        if entry:
+            self.switchTo(entry[2])
+            self.browser_chrome.set_current(key, t(entry[1]))
+        self.browser_chrome.set_history(
+            target > 0, target < len(self._browser_history) - 1
+        )
+
     def _navigation_page_changed(self, _index: int):
         current = self.stackedWidget.currentWidget()
+        key = next(
+            (name for name, (_, _, page) in self._navigation_items.items() if page is current),
+            None,
+        )
+        if key:
+            if self._browser_navigating:
+                self._browser_navigating = False
+            elif not self._browser_history or self._browser_history[self._browser_index] != key:
+                self._browser_history = self._browser_history[: self._browser_index + 1]
+                self._browser_history.append(key)
+                self._browser_index = len(self._browser_history) - 1
+            entry = self._navigation_items[key]
+            self.browser_chrome.set_current(key, t(entry[1]))
+            self.browser_chrome.set_history(
+                self._browser_index > 0,
+                self._browser_index < len(self._browser_history) - 1,
+            )
         for name, (_, _, page) in self._navigation_items.items():
             status = self._navigation_statuses.get(name)
             if page is current and status and status.get("dismiss_on_visit"):

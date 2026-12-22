@@ -10,6 +10,7 @@ from desktop_ui.models import ConfigTableModel
 from desktop_ui.playback import PlaybackPreferencesDialog
 from desktop_ui.runtime import DATA_DIRECTORY_SETTING, RuntimeDirectoryError, default_runtime_directory, validate_runtime_directory
 from desktop_ui.widgets import AccentPushButton, AppSearchLineEdit, apply_dialog_theme, configure_table_columns, localize_dialog_buttons
+from desktop_ui.visual_effects import VisualEffectsDialog
 from utils.config import ConfigValidationError
 from utils.i18n import t
 
@@ -103,6 +104,11 @@ class SettingsPage(QWidget):
         self.save_button = AccentPushButton(FluentIcon.SAVE, t("desktop.save_settings"), self)
         self.reload_button = PushButton(FluentIcon.SYNC, t("desktop.reload"), self)
         self.playback_button = PushButton(FluentIcon.PLAY, t("desktop.playback_preferences"), self)
+        self.visual_effects_button = PushButton(
+            getattr(FluentIcon, "BRUSH", FluentIcon.INFO),
+            t("desktop.visual_effects_settings"),
+            self,
+        )
         self.data_directory_button = PushButton(FluentIcon.FOLDER, t("desktop.data_directory"), self)
         self.table = TableView(self)
         self.table.setModel(self.model)
@@ -124,6 +130,7 @@ class SettingsPage(QWidget):
         actions.addWidget(self.search, 1)
         actions.addWidget(self.reload_button)
         actions.addWidget(self.playback_button)
+        actions.addWidget(self.visual_effects_button)
         actions.addWidget(self.data_directory_button)
         actions.addWidget(self.save_button)
         layout = QVBoxLayout(self)
@@ -134,6 +141,7 @@ class SettingsPage(QWidget):
         self.search.textChanged.connect(self.model.filter)
         self.reload_button.clicked.connect(self._reload_settings)
         self.playback_button.clicked.connect(self._open_playback_preferences)
+        self.visual_effects_button.clicked.connect(self._open_visual_effects)
         self.data_directory_button.clicked.connect(self._open_data_directory_dialog)
         self.save_button.clicked.connect(self.save)
         self.model.modelReset.connect(lambda: QTimer.singleShot(0, self._open_editors))
@@ -144,6 +152,7 @@ class SettingsPage(QWidget):
         self.save_button.setText(t("desktop.save_settings"))
         self.reload_button.setText(t("desktop.reload"))
         self.playback_button.setText(t("desktop.playback_preferences"))
+        self.visual_effects_button.setText(t("desktop.visual_effects_settings"))
         self.data_directory_button.setText(t("desktop.data_directory"))
         self.model.reload()
 
@@ -162,6 +171,9 @@ class SettingsPage(QWidget):
 
     def _open_playback_preferences(self):
         PlaybackPreferencesDialog(self).exec()
+
+    def _open_visual_effects(self):
+        VisualEffectsDialog(self).exec()
 
     def _open_data_directory_dialog(self):
         dialog = DataDirectoryDialog(self)
